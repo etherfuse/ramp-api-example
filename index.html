@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="https://cdn.prod.website-files.com/66bb8b91d983591ffeaacbce/66d22f5bf529a2d3a5c85794_Vector.png">
+    <title>Etherfuse: Ramp API Example</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, "Inter Fallback";
+            background-image: url('https://app.etherfuse.com/background.svg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: white;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Add a wrapper for the main content */
+        .main-wrapper {
+            flex: 1;
+        }
+
+        header {
+            background-color: black;
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgb(228, 255, 63);
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .card h2 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .btn {
+            background-color: rgb(228, 255, 63);
+            color: black;
+            border: 2px solid black;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            background-color: rgb(41, 46, 19);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: black;
+        }
+
+        .btn-secondary:hover {
+            background-color: black;
+            color: white;
+        }
+
+        .input-group:first-of-type {
+            margin-top: 20px;
+        }
+
+        .input-group:last-of-type {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .input-group input::placeholder,
+        .input-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: rgb(228, 255, 63);
+            box-shadow: 0 0 0 3px rgba(228, 255, 63, 0.2);
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .input-group input:hover,
+        .input-group textarea:hover {
+            border-color: rgba(255, 255, 255, 0.5);
+            background-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .output {
+            background-color: rgb(41, 46, 19);
+            color: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            min-height: 50px;
+            font-family: 'Courier New', monospace;
+        }
+
+        footer {
+            background-color: black;
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: auto;
+        }
+
+        .accent {
+            color: rgb(228, 255, 63);
+        }
+
+        /* Processing, success, and error states */
+        .processing {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .processing .btn {
+            background-color: #666;
+            cursor: not-allowed;
+        }
+
+        .status-message {
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+
+        .status-success {
+            background-color: rgba(34, 197, 94, 0.2);
+            border: 2px solid rgba(34, 197, 94, 0.5);
+            color: #22c55e;
+        }
+
+        .status-error {
+            background-color: rgba(239, 68, 68, 0.2);
+            border: 2px solid rgba(239, 68, 68, 0.5);
+            color: #ef4444;
+        }
+
+        .status-processing {
+            background-color: rgba(59, 130, 246, 0.2);
+            border: 2px solid rgba(59, 130, 246, 0.5);
+            color: #3b82f6;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #3b82f6;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Link styling to match the image */
+        a {
+            color: inherit;
+            text-decoration: none;
+            font-weight: bold;
+            border-bottom: 2px solid rgb(228, 255, 63);
+        }
+
+        a:hover,
+        a:visited {
+            color: inherit;
+            text-decoration: none;
+            font-weight: bold;
+            border-bottom: 2px solid rgb(228, 255, 63);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <header>
+            <div class="container">
+                <h1>Etherfuse: Ramp API Example</h1>
+                <p class="subtitle">A simple step by step example for how to use the <a href="https://docs.etherfuse.com" target="_blank" rel="noopener noreferrer">Etherfuse Ramp API</a></p>
+            </div>
+        </header>
+
+        <div class="container">
+            <!-- Initial setup card -->
+            <div class="card" id="setupCard">
+                <h2>Enter your API Key</h2>
+                <p>This app will guide you through the process of ramping. You will need to have an API key from Etherfuse to begin.</p>
+                
+                <div class="input-group">
+                    <label for="apiKey">API Key</label>
+                    <input type="password" id="apiKey" placeholder="Enter your Etherfuse API key..." onkeypress="handleKeyPress(event)">
+                </div>
+
+                <!-- Status message container -->
+                <div id="statusMessage" style="display: none;"></div>
+
+                <button class="btn" id="continueBtn" onclick="processApiKey()">Continue</button>
+            </div>
+
+            <!-- API Key received card -->
+            <div class="card" id="apiKeyReceivedCard" style="display: none;">
+                <h2>API Key Received</h2>
+                <p>To onramp a customer, you need to generate an <span class="accent">onboarding url</span> for them.</p>
+                
+                <button class="btn" onclick="resetApp()">Start Over</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; <span id="currentYear"></span> <span class="accent">etherfuse</span>.</p>
+        </div>
+    </footer>
+
+    <script src="/api.js"></script>
+
+    <script>
+        // App state management
+        const APP_STATE_KEY = 'rampApiAppState';
+        
+        // Initialize app state object
+        let appState = {
+            apiKey: null,
+            initialized: false,
+            timestamp: null
+        };
+
+        // Set current year dynamically
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        // Function to save app state to sessionStorage
+        function saveAppState() {
+            appState.timestamp = new Date().toISOString();
+            sessionStorage.setItem(APP_STATE_KEY, JSON.stringify(appState));
+        }
+
+        // Function to load app state from sessionStorage
+        function loadAppState() {
+            const savedState = sessionStorage.getItem(APP_STATE_KEY);
+            if (savedState) {
+                try {
+                    appState = JSON.parse(savedState);
+                    return true;
+                } catch (error) {
+                    console.error('Error parsing saved app state:', error);
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        // Function to handle key press events
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                processApiKey();
+            }
+        }
+
+        // Function to show status message
+        function showStatusMessage(message, type) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.innerHTML = message;
+            statusDiv.className = `status-message status-${type}`;
+            statusDiv.style.display = 'block';
+        }
+
+        // Function to hide status message
+        function hideStatusMessage() {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.style.display = 'none';
+        }
+
+        // Function to set processing state
+        function setProcessingState(isProcessing) {
+            const setupCard = document.getElementById('setupCard');
+            const continueBtn = document.getElementById('continueBtn');
+            
+            if (isProcessing) {
+                setupCard.classList.add('processing');
+                continueBtn.innerHTML = '<span class="spinner"></span>Validating API Key...';
+                continueBtn.disabled = true;
+            } else {
+                setupCard.classList.remove('processing');
+                continueBtn.innerHTML = 'Continue';
+                continueBtn.disabled = false;
+            }
+        }
+
+        // Function to process API key input
+        async function processApiKey() {
+            const apiKeyInput = document.getElementById('apiKey');
+            const apiKey = apiKeyInput.value.trim();
+            
+            if (!apiKey) {
+                showStatusMessage('Please enter your API key', 'error');
+                return;
+            }
+
+            api = new Api(apiKey);
+            
+            // Hide any previous status messages
+            hideStatusMessage();
+            
+            // Set processing state
+            setProcessingState(true);
+            showStatusMessage('<span class="spinner"></span>Validating your API key...', 'processing');
+            
+            try {
+                // Validate the API key
+                try {
+                    await api.listWallets();
+                
+                    // API key is valid - go directly to the next card
+                    // Store API key in app state
+                    appState.apiKey = apiKey;
+                    appState.initialized = true;
+                    
+                    // Save to sessionStorage
+                    saveAppState();
+                    
+                    // Go directly to the API Key received card
+                    showApiKeyReceivedCard();
+                } catch (error) {
+                    // API key is invalid
+                    let errorMessage = '❌ Something went wrong, try again later';
+                    showStatusMessage(errorMessage, 'error');
+                    
+                    // Reset processing state
+                    setProcessingState(false);
+                    
+                    apiKeyInput.value = '';
+                    apiKeyInput.focus();
+                }
+            } catch (error) {
+                console.error('Error during API validation:', error);
+                showStatusMessage('❌ Something went wrong, try again later', 'error');
+                setProcessingState(false);
+            }
+        }
+
+        // Function to show the API Key received card
+        function showApiKeyReceivedCard() {
+            document.getElementById('setupCard').style.display = 'none';
+            document.getElementById('apiKeyReceivedCard').style.display = 'block';
+        }
+
+        // Function to show the setup card
+        function showSetupCard() {
+            document.getElementById('setupCard').style.display = 'block';
+            document.getElementById('apiKeyReceivedCard').style.display = 'none';
+        }
+
+        // Function to reset the app
+        function resetApp() {
+            // Clear the app state
+            appState = {
+                apiKey: null,
+                initialized: false,
+                timestamp: null
+            };
+            
+            // Remove from sessionStorage
+            sessionStorage.removeItem(APP_STATE_KEY);
+            
+            // Clear the input field
+            document.getElementById('apiKey').value = '';
+            
+            // Reset processing state and hide status messages
+            setProcessingState(false);
+            hideStatusMessage();
+            
+            // Show the setup card
+            showSetupCard();
+        }
+
+        // Initialize the app on page load
+        function initializeApp() {
+            if (loadAppState() && appState.initialized && appState.apiKey) {
+                // If we have a valid saved state, show the API Key received card
+                showApiKeyReceivedCard();
+                api = new Api(appState.apiKey);
+            } else {
+                // Otherwise, show the setup card
+                showSetupCard();
+            }
+        }
+
+        let api = null;
+
+        // Initialize the app when the page loads
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>

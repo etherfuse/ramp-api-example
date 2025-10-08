@@ -1,0 +1,16 @@
+{
+  "name": "ramp-api-example",
+  "version": "1.0.0",
+  "description": "Simple example for how to use ramp API (https://docs.etherfuse.com)",
+  "license": "Apache-2.0",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "serve"
+  },
+  "devDependencies": {
+    "serve": "^14.2.5"
+  }
+}
