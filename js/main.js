@@ -1,126 +1,14 @@
-import { Api } from './api.js';
-
-
-// App state management
-const APP_STATE_KEY = 'rampApiAppState';
-
-// Initialize app state object
-let appState = {
-    apiKey: null,
-    initialized: false,
-    timestamp: null
-};
+import Api from './api.js';
+import { hideStatusMessage, processApiKey, setProcessingState } from './setup-key.js';
+import State from './state.js';
 
 // Set current year dynamically
 document.getElementById('currentYear').textContent = new Date().getFullYear();
 
-// Function to save app state to sessionStorage
-function saveAppState() {
-    appState.timestamp = new Date().toISOString();
-    sessionStorage.setItem(APP_STATE_KEY, JSON.stringify(appState));
-}
-
-// Function to load app state from sessionStorage
-function loadAppState() {
-    const savedState = sessionStorage.getItem(APP_STATE_KEY);
-    if (savedState) {
-        try {
-            appState = JSON.parse(savedState);
-            return true;
-        } catch (error) {
-            console.error('Error parsing saved app state:', error);
-            return false;
-        }
-    }
-    return false;
-}
-
 // Function to handle key press events
-function handleKeyPress(event) {
+window.handleKeyPress = (event) => {
     if (event.key === 'Enter') {
         processApiKey();
-    }
-}
-
-// Function to show status message
-function showStatusMessage(message, type) {
-    const statusDiv = document.getElementById('statusMessage');
-    statusDiv.innerHTML = message;
-    statusDiv.className = `status-message status-${type}`;
-    statusDiv.style.display = 'block';
-}
-
-// Function to hide status message
-function hideStatusMessage() {
-    const statusDiv = document.getElementById('statusMessage');
-    statusDiv.style.display = 'none';
-}
-
-// Function to set processing state
-function setProcessingState(isProcessing) {
-    const setupCard = document.getElementById('setupCard');
-    const continueBtn = document.getElementById('continueBtn');
-    
-    if (isProcessing) {
-        setupCard.classList.add('processing');
-        continueBtn.innerHTML = '<span class="spinner"></span>Validating API Key...';
-        continueBtn.disabled = true;
-    } else {
-        setupCard.classList.remove('processing');
-        continueBtn.innerHTML = 'Continue';
-        continueBtn.disabled = false;
-    }
-}
-
-// Function to process API key input
-async function processApiKey() {
-    const apiKeyInput = document.getElementById('apiKey');
-    const apiKey = apiKeyInput.value.trim();
-    
-    if (!apiKey) {
-        showStatusMessage('Please enter your API key', 'error');
-        return;
-    }
-
-    api = new Api(apiKey);
-    
-    // Hide any previous status messages
-    hideStatusMessage();
-    
-    // Set processing state
-    setProcessingState(true);
-    showStatusMessage('<span class="spinner"></span>Validating your API key...', 'processing');
-    
-    try {
-        // Validate the API key
-        try {
-            await api.listWallets();
-        
-            // API key is valid - go directly to the next card
-            // Store API key in app state
-            appState.apiKey = apiKey;
-            appState.initialized = true;
-            
-            // Save to sessionStorage
-            saveAppState();
-            
-            // Go directly to the API Key received card
-            showApiKeyReceivedCard();
-        } catch (error) {
-            // API key is invalid
-            let errorMessage = '❌ Something went wrong, try again later';
-            showStatusMessage(errorMessage, 'error');
-            
-            // Reset processing state
-            setProcessingState(false);
-            
-            apiKeyInput.value = '';
-            apiKeyInput.focus();
-        }
-    } catch (error) {
-        console.error('Error during API validation:', error);
-        showStatusMessage('❌ Something went wrong, try again later', 'error');
-        setProcessingState(false);
     }
 }
 
@@ -137,19 +25,10 @@ function showSetupCard() {
 }
 
 // Function to reset the app
-function resetApp() {
-    // Clear the app state
-    appState = {
-        apiKey: null,
-        initialized: false,
-        timestamp: null
-    };
+window.resetApp = () => {
     
     // Remove from sessionStorage
-    sessionStorage.removeItem(APP_STATE_KEY);
-    
-    // Clear the input field
-    document.getElementById('apiKey').value = '';
+    State.clearAppState();
     
     // Reset processing state and hide status messages
     setProcessingState(false);
@@ -161,10 +40,10 @@ function resetApp() {
 
 // Initialize the app on page load
 function initializeApp() {
-    if (loadAppState() && appState.initialized && appState.apiKey) {
+    if (State.hasValidApiKey()) {
         // If we have a valid saved state, show the API Key received card
         showApiKeyReceivedCard();
-        api = new Api(appState.apiKey);
+        api = new Api(State.apiKey);
     } else {
         // Otherwise, show the setup card
         showSetupCard();

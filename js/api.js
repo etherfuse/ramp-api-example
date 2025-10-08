@@ -1,7 +1,10 @@
-export class Api {
-    constructor(apiKey) {
-        this.apiKey = apiKey;
+class Api {
+    constructor() {
         this.prefix = 'https://api.etherfuse.com/ramp';
+    }
+
+    setApiKey(apiKey) {
+        this.apiKey = apiKey;
         this.headers = {
             'Authorization': this.apiKey,
             'Content-Type': 'application/json'
@@ -30,3 +33,5 @@ export class Api {
         }).then(response => response.json());
     }
 }
+
+export default new Api();
