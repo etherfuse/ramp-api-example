@@ -1,4 +1,4 @@
-class Api {
+export class Api {
     constructor(apiKey) {
         this.apiKey = apiKey;
         this.prefix = 'https://api.etherfuse.com/ramp';
