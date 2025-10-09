@@ -1,10 +1,6 @@
 import Api from './api.js';
 import State from './state.js';
-
-window.showApiKeyReceivedCard = () => {
-    document.getElementById('setupCard').style.display = 'none';
-    document.getElementById('apiKeyReceivedCard').style.display = 'block';
-}
+import { cards, showCard, showDom, misc, showStatusMessage, hideStatus, showNavigationLinks, handleNavigation, showApiSetupStatus } from './dom.js';
 
 // Function to process API key input
 export const processApiKey = async () => {
@@ -21,9 +17,6 @@ export const processApiKey = async () => {
 
     Api.setApiKey(apiKey);
     
-    // Hide any previous status messages
-    hideStatusMessage();
-    
     // Set processing state
     setProcessingState(true);
     showStatusMessage('<span class="spinner"></span>Validating your API key...', 'processing');
@@ -31,14 +24,26 @@ export const processApiKey = async () => {
     try {
         // Validate the API key
         try {
-            await Api.listWallets();
+
+            // Just calling an endpoint to verify the API key
+            await Api.listCustomers();
+
+            // Hide the status message
+            hideStatus();
         
             // API key is valid - go directly to the next card
             // Store API key in app state
             State.apiKey = apiKey;
             
             // Go directly to the API Key received card
-            showApiKeyReceivedCard();
+            showCard(cards.generateOnboarding);
+            showDom(misc.startOver);
+            
+            // Show all navigation links since API key is validated
+            showNavigationLinks();
+            showApiSetupStatus();
+            // Set the onboarding tab as active
+            handleNavigation('onboarding');
         } catch (error) {
             // API key is invalid
             let errorMessage = '❌ Something went wrong, try again later';
@@ -57,26 +62,9 @@ export const processApiKey = async () => {
     }
 }
 
-// Make available to HTML
-window.processApiKey = processApiKey;
-
-// Function to show status message
-export const showStatusMessage = (message, type) => {
-    const statusDiv = document.getElementById('statusMessage');
-    statusDiv.innerHTML = message;
-    statusDiv.className = `status-message status-${type}`;
-    statusDiv.style.display = 'block';
-}
-
-// Function to hide status message
-export const hideStatusMessage = () => {
-    const statusDiv = document.getElementById('statusMessage');
-    statusDiv.style.display = 'none';
-}
-
 // Function to set processing state
 export const setProcessingState = (isProcessing) => {
-    const setupCard = document.getElementById('setupCard');
+    const setupCard = document.querySelector(cards.welcome);
     const continueBtn = document.getElementById('continueBtn');
     
     if (isProcessing) {

@@ -5,14 +5,34 @@ class State {
     
     #state = {
         apiKey: null,
+        onboardingUrl: null,
     }
 
-    constructor (state) {
-        this.#state = state || this.#state;
+    constructor() {
+        this.loadAppState();
+    
+        return new Proxy(this, {
+            set: (target, key, value) => {
+                target.#state[key] = value;
+                this.saveAppState();
+                return true;
+            },
+            get: (target, key, receiver) => {
+                if (key in target.#state) {
+                    return target.#state[key];
+                }
+                // For methods, bind them to the original target to preserve private field access
+                const value = Reflect.get(target, key, receiver);
+                if (typeof value === 'function') {
+                    return value.bind(target);
+                }
+                return value;
+            }
+        });
     }
 
     saveAppState() {
-        sessionStorage.setItem('appState', JSON.stringify(this.#state));
+        sessionStorage.setItem(this.#APP_STATE_KEY, JSON.stringify(this.#state));
     }
 
     clearAppState() {
@@ -24,15 +44,6 @@ class State {
         if (savedState) {
             this.#state = JSON.parse(savedState);
         }
-    }
-
-    get apiKey() {
-        return this.#state.apiKey;
-    }
-
-    set apiKey(apiKey) {
-        this.#state.apiKey = apiKey;
-        this.saveAppState();
     }
 
     hasValidApiKey() {
