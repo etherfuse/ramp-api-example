@@ -69,6 +69,17 @@ class Api {
             })
         }).then(response => response.json());
     }
+
+    async listOrders() {
+        return await fetch(`${this.prefix}/orders`, {
+            method: 'POST',
+            headers: this.headers,
+            body: JSON.stringify({
+                pageSize: 3,
+                pageNumber: 0
+            })
+        }).then(response => response.json());
+    }
 }
 
 export default new Api();

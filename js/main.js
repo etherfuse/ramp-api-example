@@ -5,6 +5,7 @@ import { onClick } from './utils.js';
 import { submitOnboardingUrl } from './steps/onboarding.js';
 import Api from './api.js';
 import { loadWebhooks } from './steps/webhooks.js';
+import { loadOrders } from './steps/orders.js';
 
 // Set current year dynamically
 document.getElementById('currentYear').textContent = new Date().getFullYear();
@@ -44,6 +45,7 @@ function initializeApp() {
 
         // Load initial webhooks
         loadWebhooks();
+        loadOrders();
         
         // Get the current step from URL hash
         const currentStep = getCurrentStepFromUrl();

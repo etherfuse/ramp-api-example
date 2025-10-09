@@ -48,6 +48,10 @@ html {
     background-color: #000000;
 }
 
+.warning {
+    text-decoration: underline;
+}
+
 body {
     font-family: Inter, "Inter Fallback";
     background-image: url('https://app.etherfuse.com/background.svg');
@@ -122,6 +126,19 @@ h1 {
     h1 {
         font-size: 2rem;
     }
+    
+    .card {
+        max-width: 100%;
+        padding: 20px;
+        margin: 0 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .card {
+        padding: 15px;
+        margin: 0 5px;
+    }
 }
 
 .main-content {
@@ -138,6 +155,10 @@ h1 {
     padding: 25px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(10px);
+    max-width: inherit;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 .card h2 {
@@ -275,11 +296,11 @@ pre {
     font-family: 'Courier New', 'Monaco', 'Menlo', monospace;
     font-size: 14px;
     line-height: 1.5;
-    overflow-x: auto;
     border: 1px solid #333;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    white-space: pre-wrap;
-    word-wrap: break-word;
+    white-space: pre;
+    overflow-x: auto;
+    max-width: 100%;
 }
 
 footer {
@@ -304,7 +325,6 @@ footer {
 
 .footer-link img {
     height: 20px;
-    vertical-align: baseline;
     display: block;
 }
 

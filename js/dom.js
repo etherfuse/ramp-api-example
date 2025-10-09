@@ -2,6 +2,7 @@ export const cards = {
     welcome: '#setupCard',
     generateOnboarding: '#onboardingUrlCard',
     webhooks: '#webhooksCard',
+    orders: '#ordersCard',
 };
 
 const STATUS_MESSAGE = '#statusMessage';
@@ -102,6 +103,9 @@ export const handleNavigation = (step) => {
             break;
         case 'webhooks':
             showCard(cards.webhooks);
+            break;
+        case 'orders':
+            showCard(cards.orders);
             break;
         default:
             showCard(cards.welcome);

@@ -17,7 +17,8 @@
                 <div class="header-content">
                     <div class="header-text">
                         <h1>Etherfuse: Ramp API Example</h1>
-                        <p class="subtitle">A simple step by step example for how to use the <a href="https://docs.etherfuse.com" target="_blank" rel="noopener noreferrer">Etherfuse Ramp API</a></p>
+                        <p class="subtitle">An example for how to use the <a href="https://docs.etherfuse.com" target="_blank" rel="noopener noreferrer">Etherfuse Ramp API</a></p>
+                        <p class="subtitle warning">DISCLAIMER: This is a demo app, and should not be used for customer workflows to initialize and create orders. This is provided "as is" as a demonstration of how to consume the API. Feel free to test out workflows and share feedback.</p>
                     </div>
                     <!-- Mobile Sidebar Toggle -->
                     <button class="sidebar-toggle" id="sidebarToggle">Menu</button>
@@ -167,6 +168,68 @@
                             <input type="text" id="webhookUrl" placeholder="Enter your webhookUrl...">
                         </div>
                         <button class="btn" id="createWebhookBtn">Create Webhook</button>
+                    </div>
+
+                    <div class="card hidden" id="ordersCard">
+                        <h2>Orders</h2>
+                        <p>To create an order, you will need to first setup a webhook. To complete the order, a user needs to sign the transaction, and that information comes asynchronously through the webhook. See the <a href="#webhooks" data-step="webhooks">Webhooks</a> page to setup a test webhook if you don't have a real one to use yet.</p>
+                        <p>You can use the <a href="https://docs.etherfuse.com/api-reference/orders/create-order" target="_blank" rel="noopener noreferrer">createOrder</a> endpoint to create an order.</p>
+                        <p>You will need to provide the following parameters:</p>
+                        <ul class="yellow-dots">
+                            <li>orderId (uuid)</li>
+                            <li>bankAccountId (uuid)</li>
+                            <li>publicKey (wallet address)</li>
+                            <li>blockchain (stellar, solana, base, polygon)</li>
+                            <li>fiatAmount (amount in fiat currency)</li>
+                            <li>direction (onramp, offramp)</li>
+                            <li>memo (optional)</li>
+                            <li>optionalPayerAccountId (wallet address)</li>
+                        </ul>
+                        <p>See the <a href="https://docs.etherfuse.com/api-reference/orders/create-order" target="_blank" rel="noopener noreferrer">API Reference</a> for more details.</p>
+                        <h3>Example Recent Orders</h3>
+                        <pre id="orders">[{}]</pre>
+                        <div class="input-group">
+                            <label for="orderId">orderId (UUID)</label>
+                            <input type="text" id="orderId" placeholder="Enter your orderId...">
+                        </div>
+                        <div class="input-group">
+                            <label for="bankAccountId">bankAccountId (UUID)</label>
+                            <input type="text" id="bankAccountId" placeholder="Enter your bankAccountId...">
+                        </div>
+                        <div class="input-group">
+                            <label for="publicKey">publicKey (wallet address)</label>
+                            <input type="text" id="publicKey" placeholder="Enter your publicKey...">
+                        </div>
+                        <div class="input-group">
+                            <label for="blockchain">blockchain (stellar, solana, base, polygon)</label>
+                            <select id="blockchain">
+                                <option value="stellar" selected>Stellar</option>
+                                <option value="solana">Solana</option>
+                                <option value="base">Base</option>
+                                <option value="polygon">Polygon</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="fiatAmount">fiatAmount (amount in fiat currency)</label>
+                            <input type="text" id="fiatAmount" placeholder="Enter your fiatAmount...">
+                        </div>
+                        <div class="input-group">
+                            <label for="direction">direction (onramp, offramp)</label>
+                            <select id="direction">
+                                <option value="onramp" selected>Onramp</option>
+                                <option value="offramp">Offramp</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label for="memo">memo (optional)</label>
+                            <input type="text" id="memo" placeholder="Enter your memo...">
+                        </div>
+                        <div class="input-group">
+                            <label for="optionalPayerAccountId">optionalPayerAccountId (wallet address)</label>
+                            <input type="text" id="optionalPayerAccountId" placeholder="Enter your optionalPayerAccountId...">
+                        </div>
+                        <button class="btn" id="createOrderBtn">Create Order</button>
+                        <span class="accent"><pre id="order"></pre></span>
                     </div>
 
                 </main>
