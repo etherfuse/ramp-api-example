@@ -32,6 +32,7 @@ export const submitOnboardingUrl = async () => {
 
         const url = onboardingUrl.preSignedUrl;
         setDom('#onboardingUrl', url);
+        showDom('#onboardingUrl');
         showDom('#openOnboardingUrlBtn');
         onClick('#openOnboardingUrlBtn', () => {
             window.open(url, '_blank');

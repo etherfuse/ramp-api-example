@@ -161,10 +161,35 @@ h1 {
     overflow: hidden;
 }
 
+
+.card-show {
+    animation: cardSlideIn 0.4s ease-out;
+}
+
+@keyframes cardSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
 .card h2 {
     color: white;
     margin-bottom: 15px;
     font-size: 1.5rem;
+}
+
+#startOverContainer {
+    text-align: center;
+}
+
+#startOverBtn {
+    width: 100%;
+    max-width: 200px;
 }
 
 .btn {
@@ -301,7 +326,228 @@ pre {
     white-space: pre;
     overflow-x: auto;
     max-width: 100%;
+    position: relative;
 }
+
+.pre-container {
+    position: relative;
+    margin: 12px 0;
+}
+
+.pre-toggle {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #e6e6e6;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    z-index: 10;
+    transition: background-color 0.2s;
+}
+
+.pre-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.pre-content {
+    max-height: 200px;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    background-color: #1a1a1a;
+    color: #e6e6e6;
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-family: 'Courier New', 'Monaco', 'Menlo', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    border: 1px solid #333;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    white-space: pre;
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.pre-content.expanded {
+    max-height: none;
+}
+
+.pre-content.collapsed {
+    max-height: 200px;
+}
+
+/* Tab Navigation Styles */
+.tab-navigation {
+    display: flex;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    margin: 20px 0;
+    gap: 0;
+}
+
+.tab-button {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 12px 24px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.tab-button:hover {
+    color: white;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.tab-button.active {
+    color: rgb(228, 255, 63);
+    border-bottom-color: rgb(228, 255, 63);
+    background-color: rgba(228, 255, 63, 0.1);
+}
+
+.tab-content {
+    display: none;
+    animation: contentFadeIn 0.3s ease-in-out;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes contentFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* General content animation classes */
+.content-animate {
+    animation: contentSlideIn 0.3s ease-out;
+}
+
+@keyframes contentSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Unified card content structure */
+.card-content {
+    animation: contentFadeIn 0.3s ease-in-out;
+}
+
+.card-section {
+    margin-bottom: 20px;
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.card-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+/* Webhook-specific styles */
+
+.webhook-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.webhook-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.webhook-item:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.webhook-info {
+    flex: 1;
+}
+
+.webhook-info h4 {
+    color: white;
+    margin: 0 0 5px 0;
+    font-size: 16px;
+}
+
+.webhook-info p {
+    color: rgba(255, 255, 255, 0.7);
+    margin: 0;
+    font-size: 14px;
+}
+
+.webhook-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s ease;
+    font-family: Roobert, sans-serif;
+    font-weight: 500;
+}
+
+.btn-danger:hover {
+    background-color: #c82333;
+}
+
+/* Select element styling */
+select {
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    color: white;
+    padding: 12px 16px;
+    font-size: 16px;
+    width: 100%;
+    transition: border-color 0.3s ease;
+}
+
+select:focus {
+    outline: none;
+    border-color: rgb(228, 255, 63);
+    box-shadow: 0 0 0 2px rgba(228, 255, 63, 0.2);
+}
+
+select option {
+    background-color: #1a1a1a;
+    color: white;
+}
+
 
 footer {
     color: white;

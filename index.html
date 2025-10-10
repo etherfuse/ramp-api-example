@@ -137,99 +137,151 @@
                             </select>
                         </div>
                         <button class="btn" id="generateOnboardingUrlBtn">Generate Onboarding URL</button>
-                        <span class="accent"><pre id="onboardingUrl"></pre></span>
+                        <pre id="onboardingUrl" class="hidden"></pre>
                         <button class="btn hidden" id="openOnboardingUrlBtn">Open Onboarding URL</button>
                     </div>
 
                     <div class="card hidden" id="webhooksCard">
                         <h2>Webhooks</h2>
                         <p>To receive webhooks from Etherfuse, you need to create a webhook.</p>
-                        <p>You can use the <a href="https://docs.etherfuse.com/api-reference/webhooks/create-webhook" target="_blank" rel="noopener noreferrer">createWebhook</a> endpoint to create a webhook.</p>
-                        <p>You will need to provide the following parameters:</p>
-                        <ul class="yellow-dots">
-                            <li>id (uuid)</li>
-                            <li>eventType (bank_accoount_updated, customer_updated, order_updated)</li>
-                            <li>url</li>
-                        </ul>
-                        <p>You can only have a single webhook for each event type.</p>
-                        <p>See the <a href="https://docs.etherfuse.com/api-reference/webhooks/create-webhook" target="_blank" rel="noopener noreferrer">API Reference</a> for more details.</p>
-                        <h3>Your Current Webhooks</h3>
-                        <pre id="webhooks">[{}]</pre>
-                        <div class="input-group">
-                            <label for="webhookId">id (uuid)</label>
-                            <input type="text" id="webhookId" placeholder="Enter your webhookId...">
+                        
+                        <!-- Tab Navigation -->
+                        <div class="tab-navigation">
+                            <button class="tab-button active" data-tab="create-webhook">Create Webhook</button>
+                            <button class="tab-button" data-tab="delete-webhook">Delete Webhook</button>
                         </div>
-                        <div class="input-group">
-                            <label for="eventType">eventType (bank_accoount_updated, customer_updated, order_updated)</label>
-                            <input type="text" id="eventType" placeholder="Enter your eventType...">
+                        
+                        <!-- Create Webhook Tab -->
+                        <div class="tab-content active" id="create-webhook-tab">
+                            <p>You can use the <a href="https://docs.etherfuse.com/api-reference/webhooks/create-webhook" target="_blank" rel="noopener noreferrer">createWebhook</a> endpoint to create a webhook.</p>
+                            <p>You will need to provide the following parameters:</p>
+                            <ul class="yellow-dots">
+                                <li>id (uuid)</li>
+                                <li>eventType (bank_accoount_updated, customer_updated, order_updated)</li>
+                                <li>url</li>
+                            </ul>
+                            <p>You can only have a single webhook for each event type.</p>
+                            <p>See the <a href="https://docs.etherfuse.com/api-reference/webhooks/create-webhook" target="_blank" rel="noopener noreferrer">API Reference</a> for more details.</p>
+                            <p>For testing, you can use a service such as <a href="https://webhook.site" target="_blank" rel="noopener noreferrer">webhook.site</a> to create a temporary webhook, and see the webhook activity in real-time. You should remove this when you are done testing, and you can do that here in the "Delete Webhook" tab.</p>
+                            <h3>Your Current Webhooks</h3>
+                            <pre id="webhooks">[{}]</pre>
+                            <div class="input-group">
+                                <label for="webhookId">id (uuid)</label>
+                                <input type="text" id="webhookId" placeholder="Enter your webhookId...">
+                            </div>
+                            <div class="input-group">
+                                <label for="eventType">eventType</label>
+                                <select id="eventType">
+                                    <option value="">Select event type...</option>
+                                    <option value="bank_account_updated">bank_account_updated</option>
+                                    <option value="customer_updated">customer_updated</option>
+                                    <option value="order_updated" selected>order_updated</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="webhookUrl">url</label>
+                                <input type="text" id="webhookUrl" placeholder="Enter your webhookUrl...">
+                            </div>
+                            <button class="btn" id="createWebhookBtn">Create Webhook</button>
                         </div>
-                        <div class="input-group">
-                            <label for="webhookUrl">url</label>
-                            <input type="text" id="webhookUrl" placeholder="Enter your webhookUrl...">
+                        
+                        <!-- Delete Webhook Tab -->
+                        <div class="tab-content" id="delete-webhook-tab">
+                            <p>Select a webhook to delete. This action cannot be undone.</p>
+                            <h3>Your Current Webhooks</h3>
+                            <div id="webhookList" class="webhook-list">
+                                <!-- Webhook list will be populated here -->
+                            </div>
                         </div>
-                        <button class="btn" id="createWebhookBtn">Create Webhook</button>
                     </div>
 
                     <div class="card hidden" id="ordersCard">
                         <h2>Orders</h2>
-                        <p>To create an order, you will need to first setup a webhook. To complete the order, a user needs to sign the transaction, and that information comes asynchronously through the webhook. See the <a href="#webhooks" data-step="webhooks">Webhooks</a> page to setup a test webhook if you don't have a real one to use yet.</p>
-                        <p>You can use the <a href="https://docs.etherfuse.com/api-reference/orders/create-order" target="_blank" rel="noopener noreferrer">createOrder</a> endpoint to create an order.</p>
-                        <p>You will need to provide the following parameters:</p>
-                        <ul class="yellow-dots">
-                            <li>orderId (uuid)</li>
-                            <li>bankAccountId (uuid)</li>
-                            <li>publicKey (wallet address)</li>
-                            <li>blockchain (stellar, solana, base, polygon)</li>
-                            <li>fiatAmount (amount in fiat currency)</li>
-                            <li>direction (onramp, offramp)</li>
-                            <li>memo (optional)</li>
-                            <li>optionalPayerAccountId (wallet address)</li>
-                        </ul>
-                        <p>See the <a href="https://docs.etherfuse.com/api-reference/orders/create-order" target="_blank" rel="noopener noreferrer">API Reference</a> for more details.</p>
-                        <h3>Example Recent Orders</h3>
-                        <pre id="orders">[{}]</pre>
-                        <div class="input-group">
-                            <label for="orderId">orderId (UUID)</label>
-                            <input type="text" id="orderId" placeholder="Enter your orderId...">
+                        <p>To create an order, you will need to first setup a webhook. To complete the order, a user needs to sign the transaction, and that information comes asynchronously through the webhook. See the <a href="#webhooks" data-step="webhooks">Webhooks</a> page to setup a test webhook if you don't have a real one to use yet. The webhook type for orders is <span class="accent">order_updated</span>. You can also look up an individual order by <span class="accent">order_id</span> and see its progression.</p>
+                        
+                        <!-- Tab Navigation -->
+                        <div class="tab-navigation">
+                            <button class="tab-button active" data-tab="create-order">Create Order</button>
+                            <button class="tab-button" data-tab="lookup-order">Look up Order</button>
                         </div>
-                        <div class="input-group">
-                            <label for="bankAccountId">bankAccountId (UUID)</label>
-                            <input type="text" id="bankAccountId" placeholder="Enter your bankAccountId...">
+                        
+                        <!-- Create Order Tab -->
+                        <div class="tab-content active" id="create-order-tab">
+                            <p>You can use the <a href="https://docs.etherfuse.com/api-reference/orders/create-order" target="_blank" rel="noopener noreferrer">createOrder</a> endpoint to create an order.</p>
+                            <p>You will need to provide the following parameters:</p>
+                            <ul class="yellow-dots">
+                                <li>orderId (uuid)</li>
+                                <li>bankAccountId (uuid)</li>
+                                <li>publicKey (wallet address)</li>
+                                <li>blockchain (stellar, solana, base, polygon)</li>
+                                <li>fiatAmount (amount in fiat currency) - used when direction is "onramp"</li>
+                                <li>tokenAmount (amount in tokens) - used when direction is "offramp"</li>
+                                <li>direction (onramp, offramp)</li>
+                                <li>memo (optional)</li>
+                                <li>optionalPayerAccountId (wallet address)</li>
+                            </ul>
+                            <p>See the <a href="https://docs.etherfuse.com/api-reference/orders/create-order" target="_blank" rel="noopener noreferrer">API Reference</a> for more details.</p>
+                            <h3>Example Recent Orders</h3>
+                            <pre id="orders">[{}]</pre>
+                            <div class="input-group">
+                                <label for="orderId">orderId (UUID)</label>
+                                <input type="text" id="orderId" placeholder="Enter your orderId...">
+                            </div>
+                            <div class="input-group">
+                                <label for="bankAccountIdOrder">bankAccountId (UUID)</label>
+                                <input type="text" id="bankAccountIdOrder" placeholder="Enter your bankAccountId...">
+                            </div>
+                            <div class="input-group">
+                                <label for="publicKeyOrder">publicKey (wallet address)</label>
+                                <input type="text" id="publicKeyOrder" placeholder="Enter your publicKey...">
+                            </div>
+                            <div class="input-group">
+                                <label for="blockchain">blockchain (stellar, solana, base, polygon)</label>
+                                <select id="blockchain">
+                                    <option value="stellar" selected>Stellar</option>
+                                    <option value="solana">Solana</option>
+                                    <option value="base">Base</option>
+                                    <option value="polygon">Polygon</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="amountField" id="amountLabel">fiatAmount (amount in fiat currency)</label>
+                                <input type="text" id="amountField" placeholder="Enter your fiatAmount...">
+                            </div>
+                            <div class="input-group">
+                                <label for="direction">direction (onramp, offramp)</label>
+                                <select id="direction">
+                                    <option value="onramp" selected>Onramp</option>
+                                    <option value="offramp">Offramp</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label for="memo">memo (optional)</label>
+                                <input type="text" id="memo" placeholder="Enter your memo...">
+                            </div>
+                            <div class="input-group">
+                                <label for="optionalPayerAccountId">optionalPayerAccountId (wallet address)</label>
+                                <input type="text" id="optionalPayerAccountId" placeholder="Enter your optionalPayerAccountId...">
+                            </div>
+                            <button class="btn" id="createOrderBtn">Create Order</button>
+                            <pre id="order" class="hidden"></pre>
                         </div>
-                        <div class="input-group">
-                            <label for="publicKey">publicKey (wallet address)</label>
-                            <input type="text" id="publicKey" placeholder="Enter your publicKey...">
+                        
+                        <!-- Look up Order Tab -->
+                        <div class="tab-content" id="lookup-order-tab">
+                            <p>You can use the <a href="https://docs.etherfuse.com/api-reference/orders/get-order-details" target="_blank" rel="noopener noreferrer">Get Order Details</a> endpoint to get the details of an order, and periodically check the status of the order.</p>
+                            <p>You will need to provide the following parameter:</p>
+                            <ul class="yellow-dots">
+                                <li>orderId (uuid)</li>
+                            </ul>
+                            <p>See the <a href="https://docs.etherfuse.com/api-reference/orders/get-order-details" target="_blank" rel="noopener noreferrer">API Reference</a> for more details.</p>
+                            <div class="input-group">
+                                <label for="lookupOrderId">orderId (UUID)</label>
+                                <input type="text" id="lookupOrderId" placeholder="Enter the orderId to look up...">
+                            </div>
+                            <button class="btn" id="lookupOrderBtn">Look up Order</button>
+                            <pre id="orderDetails" class="hidden"></pre>
                         </div>
-                        <div class="input-group">
-                            <label for="blockchain">blockchain (stellar, solana, base, polygon)</label>
-                            <select id="blockchain">
-                                <option value="stellar" selected>Stellar</option>
-                                <option value="solana">Solana</option>
-                                <option value="base">Base</option>
-                                <option value="polygon">Polygon</option>
-                            </select>
-                        </div>
-                        <div class="input-group">
-                            <label for="fiatAmount">fiatAmount (amount in fiat currency)</label>
-                            <input type="text" id="fiatAmount" placeholder="Enter your fiatAmount...">
-                        </div>
-                        <div class="input-group">
-                            <label for="direction">direction (onramp, offramp)</label>
-                            <select id="direction">
-                                <option value="onramp" selected>Onramp</option>
-                                <option value="offramp">Offramp</option>
-                            </select>
-                        </div>
-                        <div class="input-group">
-                            <label for="memo">memo (optional)</label>
-                            <input type="text" id="memo" placeholder="Enter your memo...">
-                        </div>
-                        <div class="input-group">
-                            <label for="optionalPayerAccountId">optionalPayerAccountId (wallet address)</label>
-                            <input type="text" id="optionalPayerAccountId" placeholder="Enter your optionalPayerAccountId...">
-                        </div>
-                        <button class="btn" id="createOrderBtn">Create Order</button>
-                        <span class="accent"><pre id="order"></pre></span>
                     </div>
 
                 </main>

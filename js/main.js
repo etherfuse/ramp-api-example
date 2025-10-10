@@ -1,11 +1,11 @@
-import { buttons, cards, hideDom, misc, showCard, showDom, hideNavigationLinks, showNavigationLinks, handleNavigation, getCurrentStepFromUrl, showApiSetupStatus, hideApiSetupStatus, setDom } from './dom.js';
+import { buttons, cards, hideDom, misc, showCard, showDom, hideNavigationLinks, showNavigationLinks, handleNavigation, getCurrentStepFromUrl, showApiSetupStatus, hideApiSetupStatus, setDom, initializeCollapsiblePreTags, initializeTabs, switchTab } from './dom.js';
 import { processApiKey, setProcessingState } from './setup-key.js';
 import State from './state.js';
 import { onClick } from './utils.js';
 import { submitOnboardingUrl } from './steps/onboarding.js';
 import Api from './api.js';
-import { loadWebhooks } from './steps/webhooks.js';
-import { loadOrders } from './steps/orders.js';
+import { loadWebhooks, createWebhook } from './steps/webhooks.js';
+import { loadOrders, lookupOrder, createOrder } from './steps/orders.js';
 
 // Set current year dynamically
 document.getElementById('currentYear').textContent = new Date().getFullYear();
@@ -23,6 +23,7 @@ const resetApp = () => {
     showCard(cards.welcome);
     hideDom(misc.startOver);
     setDom('#onboardingUrl', '');
+    hideDom('#onboardingUrl');
     hideDom('#openOnboardingUrlBtn');
     hideNavigationLinks();
     hideApiSetupStatus();
@@ -35,6 +36,12 @@ const resetApp = () => {
 function initializeApp() {
     // Setup initial buttons
     setupClicks();
+    
+    // Initialize collapsible pre tags
+    initializeCollapsiblePreTags();
+    
+    // Initialize tabs
+    initializeTabs();
 
     if (State.hasValidApiKey()) {
         // If we have a valid saved state, show navigation and handle URL-based routing
@@ -70,6 +77,25 @@ function setupClicks() {
     onClick(buttons.generateOnboardingUrl, submitOnboardingUrl);
     onClick(buttons.reset, resetApp);
     onClick(buttons.continue, processApiKey);
+    
+    // Setup lookup order button
+    onClick('#lookupOrderBtn', async () => {
+        const orderId = document.getElementById('lookupOrderId').value;
+        if (orderId) {
+            await lookupOrder(orderId);
+        }
+    });
+    
+    // Setup create webhook button
+    onClick('#createWebhookBtn', createWebhook);
+    
+    // Setup create order button
+    onClick('#createOrderBtn', createOrder);
+    
+    // Setup direction change handler for order form
+    onClick('#direction', (e) => {
+        updateAmountField(e.target.value);
+    });
     
     // Setup navigation
     setupNavigation();
@@ -145,6 +171,20 @@ function setupMobileSidebar() {
             closeSidebar();
         }
     });
+}
+
+// Function to update amount field based on direction
+function updateAmountField(direction) {
+    const amountLabel = document.getElementById('amountLabel');
+    const amountField = document.getElementById('amountField');
+    
+    if (direction === 'offramp') {
+        amountLabel.textContent = 'tokenAmount (amount in tokens)';
+        amountField.placeholder = 'Enter your tokenAmount...';
+    } else {
+        amountLabel.textContent = 'fiatAmount (amount in fiat currency)';
+        amountField.placeholder = 'Enter your fiatAmount...';
+    }
 }
 
 // Initialize the app when the page loads

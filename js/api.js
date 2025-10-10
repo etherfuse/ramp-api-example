@@ -13,14 +13,28 @@ class Api {
     }
 
     async listWallets() {
-        return await fetch(`${this.prefix}/wallets`, {
-            method: 'POST',
-            headers: this.headers,
-            body: JSON.stringify({
-                pageSize: 10,
-                pageNumber: 0
-            })
-        }).then(response => response.json());
+        try {
+            const response = await fetch(`${this.prefix}/wallets`, {
+                method: 'POST',
+                headers: this.headers,
+                body: JSON.stringify({
+                    pageSize: 10,
+                    pageNumber: 0
+                })
+            });
+
+            if (!response.ok) {
+                throw {
+                    success: false,
+                    message: await response.text()
+                }
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
     }
 
     /**
@@ -49,36 +63,164 @@ class Api {
     }
 
     async listCustomers() {
-        return await fetch(`${this.prefix}/customers`, {
-            method: 'POST',
-            headers: this.headers,
-            body: JSON.stringify({
-                pageSize: 10,
-                pageNumber: 0
-            })
-        }).then(response => response.json());
+        try {
+            const response = await fetch(`${this.prefix}/customers`, {
+                method: 'POST',
+                headers: this.headers,
+                body: JSON.stringify({
+                    pageSize: 10,
+                    pageNumber: 0
+                })
+            });
+
+            if (!response.ok) {
+                throw {
+                    success: false,
+                    message: await response.text()
+                }
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
     }
 
     async listWebhooks() {
-        return await fetch(`${this.prefix}/webhooks`, {
-            method: 'POST',
-            headers: this.headers,
-            body: JSON.stringify({
-                pageSize: 10,
-                pageNumber: 0
-            })
-        }).then(response => response.json());
+        try {
+            const response = await fetch(`${this.prefix}/webhooks`, {
+                method: 'POST',
+                headers: this.headers,
+                body: JSON.stringify({
+                    pageSize: 10,
+                    pageNumber: 0
+                })
+            });
+
+            if (!response.ok) {
+                throw {
+                    success: false,
+                    message: await response.text()
+                }
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
     }
 
     async listOrders() {
-        return await fetch(`${this.prefix}/orders`, {
-            method: 'POST',
-            headers: this.headers,
-            body: JSON.stringify({
-                pageSize: 3,
-                pageNumber: 0
-            })
-        }).then(response => response.json());
+        try {
+            const response = await fetch(`${this.prefix}/orders`, {
+                method: 'POST',
+                headers: this.headers,
+                body: JSON.stringify({
+                    pageSize: 3,
+                    pageNumber: 0
+                })
+            });
+
+            if (!response.ok) {
+                throw {
+                    success: false,
+                    message: await response.text()
+                }
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    }
+
+    async removeWebhook(webhookId) {
+        try {
+            const response = await fetch(`${this.prefix}/webhook/${webhookId}`, {
+                method: 'DELETE',
+                headers: this.headers
+            });
+
+            if (!response.ok) {
+                throw {
+                    success: false,
+                    message: await response.text()
+                }
+            }
+
+            return true;
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    }
+
+    async createWebhook(webhookData) {
+        try {
+            const response = await fetch(`${this.prefix}/webhook`, {
+                method: 'POST',
+                headers: this.headers,
+                body: JSON.stringify(webhookData)
+            });
+
+            if (!response.ok) {
+                throw {
+                    success: false,
+                    message: await response.text()
+                }
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    }
+
+    async createOrder(orderData) {
+        try {
+            const response = await fetch(`${this.prefix}/order`, {
+                method: 'POST',
+                headers: this.headers,
+                body: JSON.stringify(orderData)
+            });
+
+            if (!response.ok) {
+                throw {
+                    success: false,
+                    message: await response.text()
+                }
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
+    }
+
+    async getOrderDetails(orderId) {
+        try {
+            const response = await fetch(`${this.prefix}/order/${orderId}`, {
+                method: 'GET',
+                headers: this.headers
+            });
+
+            if (!response.ok) {
+                throw {
+                    success: false,
+                    message: await response.text()
+                }
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error(error);
+            throw error;
+        }
     }
 }
 
