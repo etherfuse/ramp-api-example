@@ -1,0 +1,27 @@
+name: "Agent approval trigger"
+
+# Runs the agent approval check (agent_approval.yml) when a PR changes or is reviewed
+# (ENG-2885). A PR can edit this workflow, so it does nothing itself: it holds no
+# secrets and no permissions. agent_approval.yml runs main's copy of itself when this
+# finishes.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+jobs:
+  # We trigger a check on an edit only when it changes the PR's base. When we skip
+  # this job, the run concludes as skipped and agent_approval.yml does nothing.
+  trigger:
+    name: "Trigger the agent approval check"
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.action != 'edited' || github.event.changes.base != null)
+    runs-on: ${{ vars.CI_RUNNER }}
+    timeout-minutes: 5
+    steps:
+      - run: echo "Agent approval check for PR ${{ github.event.pull_request.number }}"

@@ -1,0 +1,63 @@
+name: "Agent approval"
+# We put the PR number in the title because GitHub lists every run as a run on main.
+run-name: "Agent approval #${{ github.event.workflow_run.pull_requests[0].number }}"
+
+# Requires two human approvals on a PR an AI agent opened or approved, and posts the
+# agent-approval-check commit status (ENG-2885). A PR someone opened needs only the
+# ruleset's one approval, even when an agent pushed to it, because that is already a
+# second person.
+#
+# workflow_run always runs main's copy of this file, so a PR can't change the check.
+# The app's private key is in the agent-approval environment, which only main can use,
+# so only this job can post the status the org ruleset requires.
+
+on:
+  workflow_run:
+    workflows: ["Agent approval trigger"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  check:
+    name: "Count the human approvals"
+    # We also run when the trigger run fails, is cancelled or times out, since we read the
+    # PR's current state.
+    if: github.event.workflow_run.conclusion != 'skipped'
+    runs-on: ${{ vars.CI_RUNNER }}
+    timeout-minutes: 10
+    environment: agent-approval
+    # We cancel an older run when a newer one starts, since we read the PR's current state.
+    concurrency:
+      group: agent-approval-${{ github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/create-github-app-token@v3.3.0
+        id: app
+        with:
+          client-id: ${{ vars.AGENT_APPROVAL_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AGENT_APPROVAL_APP_PRIVATE_KEY }}
+      # agent_emails is empty so an agent's commits on someone's PR don't count as agent
+      # activity. Only a PR opened by, or approved by, one of agent_logins does.
+      - uses: anthropics/claude-code-action/agent-approval-check@v1.0.289
+        with:
+          github_token: ${{ steps.app.outputs.token }}
+          required_approvals: 2
+          agent_emails: ""
+          agent_logins: >-
+            chatgpt-codex-connector[bot],claude[bot],claude-design-import[bot],
+            cursor[bot],devin-ai-integration[bot],devin-etherfuse,
+            etherfuse-ai-reviewers[bot],exe-dev-github-integration[bot],
+            gemini-code-assist[bot],linear[bot],linear-code[bot]
+      # When the action hits an error, it stops before posting a status and an earlier
+      # success stays on the commit. We post a failure in its place.
+      - if: failure()
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: >-
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA"
+          -f state=failure
+          -f context=agent-approval-check
+          -f description="The agent approval check failed; see the run"
+          -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
