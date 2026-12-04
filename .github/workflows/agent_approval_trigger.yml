@@ -1,4 +1,6 @@
 name: "Agent approval trigger"
+# We put the PR number in the title so each run names the PR it checks.
+run-name: "Agent approval trigger #${{ github.event.pull_request.number }}"
 
 # Runs the agent approval check (agent_approval.yml) when a PR changes or is reviewed
 # (ENG-2885). A PR can edit this workflow, so it does nothing itself: it holds no
@@ -7,7 +9,7 @@ name: "Agent approval trigger"
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, edited]
+    types: [opened, synchronize, reopened, ready_for_review, edited, closed]
   pull_request_review:
     types: [submitted, dismissed]
 
