@@ -27,9 +27,10 @@ jobs:
     runs-on: ${{ vars.CI_RUNNER }}
     timeout-minutes: 10
     environment: agent-approval
-    # We cancel an older run when a newer one starts, since we read the PR's current state.
+    # We run one check per commit at a time, since the status belongs to the commit. A
+    # newer run cancels an older one, and the last run reads every open PR at the commit.
     concurrency:
-      group: agent-approval-${{ github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha }}
+      group: agent-approval-${{ github.event.workflow_run.head_sha }}
       cancel-in-progress: true
     steps:
       - uses: actions/create-github-app-token@v3.3.0
@@ -37,12 +38,58 @@ jobs:
         with:
           client-id: ${{ vars.AGENT_APPROVAL_APP_CLIENT_ID }}
           private-key: ${{ secrets.AGENT_APPROVAL_APP_PRIVATE_KEY }}
+      # We read the open PRs whose head is the run's commit, since the action writes to
+      # the PR's current head. A run started by closing a PR reads the PRs left at the
+      # commit. With no open PR at the commit, the run stops without posting.
+      - id: pr
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: >-
+          gh pr list -R "$GITHUB_REPOSITORY" --limit 1000 --json number,headRefOid,baseRefName
+          --jq '[.[] | select(.headRefOid == env.HEAD_SHA)]
+          | "count=\(length)", "numbers=\(map("#\(.number)") | join(", "))",
+          "number=\(.[0].number // "")", "base=\(.[0].baseRefName // "")"'
+          >> "$GITHUB_OUTPUT"
+      # The status belongs to the commit, so one PR's success would count for every PR
+      # at the commit. We hold it at pending until only one open PR is left there, and
+      # closing the others starts the run that counts it.
+      - if: fromJSON(steps.pr.outputs.count) > 1
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          NUMBERS: ${{ steps.pr.outputs.numbers }}
+        run: >-
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA"
+          -f state=pending
+          -f context=agent-approval-check
+          -f description="PRs $NUMBERS share this commit; close all but one"
+          -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      # We post pending before counting, so an earlier success at this commit doesn't
+      # stand while this run decides.
+      - if: fromJSON(steps.pr.outputs.count) == 1
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: >-
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA"
+          -f state=pending
+          -f context=agent-approval-check
+          -f description="Counting approvals"
+          -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
       # agent_emails is empty so an agent's commits on someone's PR don't count as agent
       # activity. Only a PR opened by, or approved by, one of agent_logins does.
-      - uses: anthropics/claude-code-action/agent-approval-check@v1.0.289
+      - if: fromJSON(steps.pr.outputs.count) == 1
+        uses: anthropics/claude-code-action/agent-approval-check@v1.0.289
+        env:
+          GH_PR_NUMBER: ${{ steps.pr.outputs.number }}
         with:
           github_token: ${{ steps.app.outputs.token }}
           required_approvals: 2
+          # We protect the PR's base, since the action skips PRs into other bases and a
+          # stacked PR reaches main when the stack merges.
+          protected_bases: >-
+            ${{ github.event.repository.default_branch }},${{ steps.pr.outputs.base }}
           agent_emails: ""
           agent_logins: >-
             chatgpt-codex-connector[bot],claude[bot],claude-design-import[bot],
