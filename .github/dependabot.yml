@@ -1,0 +1,41 @@
+# On the first Monday of each month at 08:00 Mountain, Dependabot opens up to two pull requests per ecosystem: one
+# with every major update, and one with the minor and patch updates (ENG-2988). A release waits 3 days before
+# Dependabot proposes it.
+#
+# The second group lists minor and patch explicitly. Dependabot rebuilds an open group pull request from that group's
+# rules alone, so a group with no update-types would pick up every major update when it refreshes.
+version: 2
+updates:
+  # Packages in every package.json.
+  - package-ecosystem: "npm"
+    directories:
+      - "**/*"
+    schedule:
+      interval: "cron"
+      cronjob: "0 8 * * mon#1"
+      timezone: "America/Denver"
+    open-pull-requests-limit: 2
+    cooldown:
+      default-days: 3
+    groups:
+      npm-major:
+        update-types: ["major"]
+      npm:
+        update-types: ["minor", "patch"]
+
+  # Actions in .github/workflows. Dependabot also updates .github/workflows/actions.lock in the same pull request.
+  - package-ecosystem: "github-actions"
+    directories:
+      - "**/*"
+    schedule:
+      interval: "cron"
+      cronjob: "0 8 * * mon#1"
+      timezone: "America/Denver"
+    open-pull-requests-limit: 2
+    cooldown:
+      default-days: 3
+    groups:
+      github-actions-major:
+        update-types: ["major"]
+      github-actions:
+        update-types: ["minor", "patch"]
