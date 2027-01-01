@@ -33,7 +33,7 @@ jobs:
       group: agent-approval-${{ github.event.workflow_run.head_sha }}
       cancel-in-progress: true
     steps:
-      - uses: actions/create-github-app-token@v3.3.0
+      - uses: actions/create-github-app-token@v3.5.0
         id: app
         with:
           client-id: ${{ vars.AGENT_APPROVAL_APP_CLIENT_ID }}
@@ -80,7 +80,7 @@ jobs:
       # agent_emails is empty so an agent's commits on someone's PR don't count as agent
       # activity. Only a PR opened by, or approved by, one of agent_logins does.
       - if: fromJSON(steps.pr.outputs.count) == 1
-        uses: anthropics/claude-code-action/agent-approval-check@v1.0.289
+        uses: anthropics/claude-code-action/agent-approval-check@v1.0.298
         env:
           GH_PR_NUMBER: ${{ steps.pr.outputs.number }}
         with:
