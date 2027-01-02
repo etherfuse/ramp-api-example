@@ -2,10 +2,10 @@ name: "Agent approval"
 # We put the PR number in the title because GitHub lists every run as a run on main.
 run-name: "Agent approval #${{ github.event.workflow_run.pull_requests[0].number }}"
 
-# Requires two human approvals on a PR an AI agent opened or approved, and posts the
-# agent-approval-check commit status (ENG-2885). A PR someone opened needs only the
-# ruleset's one approval, even when an agent pushed to it, because that is already a
-# second person.
+# Requires two human approvals on a PR an AI agent or Dependabot opened or approved, and
+# posts the agent-approval-check commit status (ENG-2885). A PR someone opened needs only
+# the ruleset's one approval, even when an agent pushed to it, because that is already a
+# second person. On a bot's PR, one person could push a commit, approve it and merge it.
 #
 # workflow_run always runs main's copy of this file, so a PR can't change the check.
 # The app's private key is in the agent-approval environment, which only main can use,
@@ -93,7 +93,7 @@ jobs:
           agent_emails: ""
           agent_logins: >-
             chatgpt-codex-connector[bot],claude[bot],claude-design-import[bot],
-            cursor[bot],devin-ai-integration[bot],devin-etherfuse,
+            cursor[bot],dependabot[bot],devin-ai-integration[bot],devin-etherfuse,
             etherfuse-ai-reviewers[bot],exe-dev-github-integration[bot],
             gemini-code-assist[bot],linear[bot],linear-code[bot]
       # When the action hits an error, it stops before posting a status and an earlier
